@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="収支記録">
+<meta name="theme-color" content="#f8fafc">
+<title>パチンコ収支記録</title>
+<style>
+:root{--G:#16a34a;--GB:#dcfce7;--R:#dc2626;--RB:#fee2e2;--B:#2563eb;--BB:#dbeafe;--O:#ea580c;--OB:#ffedd5;--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;color:var(--text);min-height:100dvh;}
+#wrap{max-width:540px;margin:0 auto;padding-bottom:40px;}
+input,select,textarea,button{font-family:inherit;font-size:16px;}
+input[type=date]{color-scheme:light;}
+textarea{resize:vertical;}
+[hidden]{display:none!important;}
+
+.header{background:var(--card);border-bottom:1px solid var(--border);padding:10px 14px;position:sticky;top:0;z-index:50;}
+.tabs{display:flex;background:#f1f5f9;border-radius:10px;padding:3px;gap:2px;}
+.tab{flex:1;padding:7px 0;font-size:13px;font-weight:500;border:none;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;}
+.tab.active{background:var(--B);color:#fff;font-weight:700;}
+
+.sec{padding:10px 12px 0;}
+.card{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:14px 16px;margin-bottom:10px;}
+.sec-title{font-size:12px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.grid{display:flex;flex-wrap:wrap;gap:10px;}
+.f{display:flex;flex-direction:column;gap:5px;flex:1 1 calc(50% - 5px);min-width:0;}
+.f.wide{flex:1 1 100%;}
+.f label{font-size:11px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:5px;}
+.badge{font-size:9px;padding:2px 6px;border-radius:4px;background:var(--BB);color:var(--B);font-weight:700;}
+.inp{width:100%;padding:9px 10px;border-radius:9px;border:2px solid;font-size:16px;color:var(--text);}
+.inp-b{border-color:#2563eb44;background:#dbeafe18;}
+.inp-g{border-color:#16a34a44;background:#dcfce718;}
+.inp-r{border-color:#dc262644;background:#fee2e218;}
+.inp-o{border-color:#ea580c44;background:#ffedd518;}
+.ro{padding:9px 10px;border-radius:9px;border:1.5px solid var(--border);background:#f8fafc;font-size:15px;font-weight:700;min-height:40px;display:flex;align-items:center;}
+
+.profit-card{border-radius:12px;border:1.5px solid var(--border);padding:14px 16px;margin-bottom:10px;background:#f8fafc;}
+.profit-num{font-size:36px;font-weight:700;line-height:1;margin-bottom:4px;}
+.bd-row{display:flex;gap:8px;margin-top:12px;}
+.bd-item{flex:1;border-radius:9px;padding:8px 10px;border:1px solid;}
+
+.sess-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.sess-list{max-height:420px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;}
+.sess-row{padding:10px 12px;background:#f8fafc;border-radius:10px;border:1px solid var(--border);}
+.sess-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.sess-bot{display:flex;gap:5px;}
+.sess-f{flex:1;min-width:0;}
+.sess-fl{font-size:10px;font-weight:700;margin-bottom:3px;}
+
+.confirm-box{padding:14px;border-radius:10px;text-align:center;margin-bottom:10px;}
+.btn-yes{padding:9px 22px;font-size:14px;font-weight:700;border-radius:9px;border:none;background:var(--R);color:#fff;cursor:pointer;min-height:44px;}
+.btn-no{padding:9px 22px;font-size:14px;border-radius:9px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;min-height:44px;}
+
+.out-pre{font-size:11px;line-height:1.9;white-space:pre-wrap;padding:12px;background:#f8fafc;border-radius:9px;font-family:monospace;max-height:200px;overflow-y:auto;margin-bottom:10px;color:var(--text);}
+.btn-row{display:flex;gap:8px;}
+.main-btn{flex:1;padding:11px;font-size:14px;font-weight:700;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;}
+
+.stats-row{display:flex;gap:8px;margin-bottom:8px;}
+.stat{flex:1;border-radius:9px;padding:10px 8px;text-align:center;border:1.5px solid;}
+.stat-l{font-size:10px;font-weight:600;margin-bottom:4px;}
+.stat-v{font-size:15px;font-weight:700;}
+
+.h-card{background:var(--card);border-radius:12px;border:1px solid var(--border);border-left:4px solid;padding:14px 16px;margin-bottom:8px;}
+.h-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.h-meta{font-size:11px;color:var(--muted);margin-bottom:3px;display:flex;align-items:center;gap:6px;}
+.h-time{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-weight:600;}
+.h-store{font-size:15px;font-weight:700;margin-bottom:2px;}
+.h-model{font-size:12px;color:var(--muted);}
+.h-profit{font-size:22px;font-weight:700;padding:4px 10px;border-radius:8px;margin-left:12px;flex-shrink:0;}
+.h-btns{display:flex;gap:6px;margin-top:10px;}
+.h-load{flex:1;padding:9px;font-size:13px;font-weight:600;border-radius:8px;border:1px solid;cursor:pointer;min-height:42px;}
+.h-del{padding:9px 14px;font-size:13px;font-weight:600;border-radius:8px;border:1px solid;cursor:pointer;min-height:42px;}
+.sm-btn{font-size:12px;padding:5px 12px;border-radius:7px;border:1px solid var(--border);background:#fff;cursor:pointer;font-weight:600;}
+.empty{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:13px;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="header">
+    <div class="tabs">
+      <button class="tab active" id="tab-in" onclick="switchTab('input')">✏️ 入力</button>
+      <button class="tab" id="tab-hi" onclick="switchTab('history')">📋 履歴(<span id="h-count">0</span>)</button>
+    </div>
+  </div>
+
+  <div id="panel-input">
+    <div class="sec">
+      <!-- 収支 -->
+      <div class="profit-card" id="profit-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+          <div style="flex:1">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:6px">本日の収支（回収×レート − 現金投資）</div>
+            <div class="profit-num" id="profit-num" style="color:var(--muted)">---</div>
+            <div class="bd-row" id="bd-row" hidden>
+              <div class="bd-item" style="border-color:#16a34a40;background:#dcfce730">
+                <div style="font-size:10px;color:var(--G);font-weight:600;margin-bottom:2px">💰 回収金額</div>
+                <div style="font-size:15px;font-weight:700;color:var(--G)" id="bd-rec-v">0円</div>
+              </div>
+              <div class="bd-item" style="border-color:#dc262640;background:#fee2e230">
+                <div style="font-size:10px;color:var(--R);font-weight:600;margin-bottom:2px">💸 現金投資</div>
+                <div style="font-size:15px;font-weight:700;color:var(--R)" id="bd-cash-v">0円</div>
+              </div>
+            </div>
+          </div>
+          <div class="f" style="flex:0 0 auto;width:110px">
+            <label>交換レート（円/枚）</label>
+            <input class="inp inp-b" type="number" id="rate" value="19.23" step="0.01" oninput="onF('rate',this.value)" style="text-align:right">
+          </div>
+        </div>
+      </div>
+
+      <!-- 基本情報 -->
+      <div class="card">
+        <div class="sec-title" style="color:var(--B)">📅 日付・基本情報</div>
+        <div class="grid">
+          <div class="f"><label>日付</label><input class="inp inp-b" type="date" id="date" oninput="onF('date',this.value)"></div>
+          <div class="f"><label>店名</label><input class="inp inp-b" type="text" id="storeName" oninput="onF('storeName',this.value)"></div>
+          <div class="f"><label>名前</label><input class="inp inp-b" type="text" id="name" oninput="onF('name',this.value)"></div>
+          <div class="f"><label>機種名</label><input class="inp inp-b" type="text" id="modelName" oninput="onF('modelName',this.value)"></div>
+          <div class="f wide"><label>前日などなど</label><textarea class="inp inp-b" id="prevDay" rows="2" oninput="onF('prevDay',this.value)"></textarea></div>
+        </div>
+      </div>
+
+      <!-- 玉・投資 -->
+      <div class="card">
+        <div class="sec-title" style="color:var(--O)">🪙 玉・投資情報</div>
+        <div class="grid">
+          <div class="f"><label>自分の貯玉</label><input class="inp inp-o" type="number" id="ownBalls" oninput="onF('ownBalls',this.value)"></div>
+          <div class="f"><label>貯玉から使用玉</label><input class="inp inp-o" type="number" id="usedBalls" oninput="onF('usedBalls',this.value)"></div>
+          <div class="f"><label>貯玉以外の持ち玉</label><input class="inp inp-o" type="number" id="heldBalls" oninput="onF('heldBalls',this.value)"></div>
+          <div class="f"><label>合計持ち玉 <span class="badge">自動計算</span></label><div class="ro" id="total-held">0</div></div>
+          <div class="f"><label>今持ってる現金</label><input class="inp inp-b" type="text" id="cashGames" oninput="onF('cashGames',this.value)"></div>
+          <div class="f"><label>現金投資円</label><input class="inp inp-r" type="number" id="cashYen" oninput="onF('cashYen',this.value)"></div>
+          <div class="f"><label>回収（枚）<span class="badge" id="rec-badge" hidden>自動計算</span></label><input class="inp inp-g" type="number" id="recovery" oninput="onF('recovery',this.value)"></div>
+          <div class="f"><label>総貯玉</label><input class="inp inp-g" type="number" id="totalBalls" oninput="onF('totalBalls',this.value)"></div>
+          <div class="f"><label>期待値</label><input class="inp inp-b" type="text" id="expectedValue" oninput="onF('expectedValue',this.value)"></div>
+        </div>
+      </div>
+
+      <!-- セッション -->
+      <div class="card">
+        <div class="sess-header">
+          <div class="sec-title" style="color:var(--G);margin:0">🎯 打ち始め・当たり記録</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="sm-btn" style="color:var(--R)" onclick="showReset()">↺ リセット</button>
+            <span style="font-size:12px;color:var(--muted)">台数:
+              <select id="cnt-sel" onchange="onCnt(this.value)" style="font-size:13px;padding:3px 5px;border-radius:7px;border:1px solid var(--border);background:#fff;margin-left:4px"></select>
+            </span>
+          </div>
+        </div>
+        <div class="confirm-box" id="reset-confirm" hidden style="background:var(--RB);border:1.5px solid var(--R)">
+          <div style="font-size:13px;font-weight:700;color:var(--R);margin-bottom:12px">打ち始め・当たり記録をリセットしますか？</div>
+          <div style="display:flex;gap:8px;justify-content:center">
+            <button class="btn-yes" onclick="doReset()">はい・リセットする</button>
+            <button class="btn-no" onclick="hideReset()">いいえ</button>
+          </div>
+        </div>
+        <div class="sess-list" id="sess-list"></div>
+      </div>
+
+      <!-- 出力 -->
+      <div class="card">
+        <div class="sec-title" style="color:var(--muted)">📄 テキスト出力</div>
+        <pre class="out-pre" id="out-pre"></pre>
+        <div class="btn-row">
+          <button class="main-btn" id="save-btn" onclick="saveRec()" style="background:var(--BB);color:var(--B);border:1.5px solid var(--B)">💾 履歴に保存</button>
+          <button class="main-btn" id="copy-btn" onclick="copyTxt()" style="background:#f1f5f9;color:var(--text);border:1.5px solid var(--border)">📋 コピー</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="panel-history" hidden>
+    <div class="sec">
+      <div id="h-stats"></div>
+      <div id="h-topbar"></div>
+      <div id="h-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SL='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚'.split('');
+const today=()=>new Date().toISOString().slice(0,10);
+const nowTime=()=>new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+const eS=()=>({daiban:'',start:'',atari:'',yame:''});
+const initForm=()=>({
+  date:today(),storeName:'',name:'',modelName:'',prevDay:'',
+  ownBalls:'',usedBalls:'',heldBalls:'',cashGames:'',cashYen:'',
+  recovery:'',totalBalls:'',expectedValue:'',rate:'19.23',
+  sessions:Array(30).fill(null).map(eS)
+});
+const lg=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch{return null;}};
+const ls=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+const calcP=f=>{const r=parseFloat(f.recovery)||0,rt=parseFloat(f.rate)||0,c=parseFloat(f.cashYen)||0;return(r||c)?Math.round(r*rt-c):null;};
+const fmtP=p=>p===null?'---':(p>=0?'+':'')+p.toLocaleString()+'円';
+const genTxt=(f,n)=>[
+  `【日付】${f.date}`,`【店名】${f.storeName}`,`【名前】${f.name}`,
+  `【機種名】${f.modelName}`,`【前日などなど】${f.prevDay}`,
+  `【自分の貯玉】${f.ownBalls}`,`【貯玉から使用玉】${f.usedBalls}`,
+  `【貯玉以外の持ち玉】${f.heldBalls}`,`【今持ってる現金】${f.cashGames}`,
+  `【現金投資円】${f.cashYen}`,`【回収(枚)】${f.recovery}`,
+  `【総貯玉】${f.totalBalls}`,`【期待値】${f.expectedValue}`,
+  ...(calcP(f)!==null?[`【収支】${fmtP(calcP(f))}`]:[]),
+  ...SL.slice(0,n).flatMap((s,i)=>[`${s}【台番】${f.sessions[i].daiban}【打ち始め】${f.sessions[i].start}`,`【当たり ${f.sessions[i].atari} やめ ${f.sessions[i].yame}   】`])
+].join('\n');
+
+let S={form:initForm(),cnt:3,hist:[]};
+let delId=null;
+
+// 初期化
+(()=>{
+  const sel=document.getElementById('cnt-sel');
+  SL.forEach((_,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=i+1;sel.appendChild(o);});
+  const fd=lg('pachi-f');
+  if(fd){const f=fd.form||initForm();while(f.sessions.length<30)f.sessions.push(eS());f.sessions=f.sessions.map(s=>({...eS(),...s}));S.form=f;S.cnt=fd.cnt||3;}
+  const hd=lg('pachi-h');if(hd)S.hist=hd;
+  ['date','storeName','name','modelName','prevDay','ownBalls','usedBalls','heldBalls','cashGames','cashYen','recovery','totalBalls','expectedValue','rate'].forEach(k=>{const el=document.getElementById(k);if(el)el.value=S.form[k]||'';});
+  document.getElementById('cnt-sel').value=S.cnt;
+  renderSess();calc();renderOut();renderHist();
+})();
+
+const svF=()=>ls('pachi-f',{form:S.form,cnt:S.cnt});
+const svH=()=>ls('pachi-h',S.hist);
+
+function onF(k,v){
+  S.form[k]=v;
+  if(['ownBalls','totalBalls','heldBalls'].includes(k)){
+    const ob=parseFloat(S.form.ownBalls)||0,tb=parseFloat(S.form.totalBalls),hb=parseFloat(S.form.heldBalls)||0;
+    if(!isNaN(tb)&&S.form.totalBalls!==''){S.form.recovery=String(Math.round(tb-(ob+hb)));const el=document.getElementById('recovery');if(el)el.value=S.form.recovery;}
+  }
+  calc();renderOut();svF();
+}
+function onSess(i,k,v){S.form.sessions[i][k]=v;renderOut();svF();}
+function onCnt(v){S.cnt=parseInt(v);renderSess();renderOut();svF();}
+
+function calc(){
+  const f=S.form;
+  document.getElementById('total-held').textContent=((parseFloat(f.ownBalls)||0)+(parseFloat(f.heldBalls)||0)).toLocaleString();
+  document.getElementById('rec-badge').hidden=!(f.ownBalls!==''&&f.totalBalls!==''&&!isNaN(parseFloat(f.ownBalls)));
+  const r=parseFloat(f.recovery)||0,rt=parseFloat(f.rate)||0,cash=parseFloat(f.cashYen)||0;
+  const has=r||cash,p=has?Math.round(r*rt-cash):null;
+  const pn=document.getElementById('profit-num'),pc=document.getElementById('profit-card');
+  if(p===null){pn.textContent='---';pn.style.color='#64748b';pc.style.background='#f8fafc';pc.style.borderColor='#e2e8f0';}
+  else{pn.textContent=fmtP(p);pn.style.color=p>=0?'#16a34a':'#dc2626';pc.style.background=p>=0?'#dcfce7':'#fee2e2';pc.style.borderColor=p>=0?'#16a34a':'#dc2626';}
+  document.getElementById('bd-row').hidden=!has;
+  if(has){document.getElementById('bd-rec-v').textContent=Math.round(r*rt).toLocaleString()+'円';document.getElementById('bd-cash-v').textContent=Math.round(cash).toLocaleString()+'円';}
+}
+function renderOut(){document.getElementById('out-pre').textContent=genTxt(S.form,S.cnt);}
+
+function renderSess(){
+  document.getElementById('sess-list').innerHTML=SL.slice(0,S.cnt).map((num,i)=>{
+    const s=S.form.sessions[i];
+    return`<div class="sess-row">
+      <div class="sess-top">
+        <span style="font-size:18px;font-weight:700;color:#16a34a;min-width:26px">${num}</span>
+        <div style="flex:1">
+          <div class="sess-fl" style="color:#ea580c">台番</div>
+          <input class="inp inp-o" value="${s.daiban||''}" oninput="onSess(${i},'daiban',this.value)">
+        </div>
+      </div>
+      <div class="sess-bot">
+        ${[['start','打ち始め','inp-b','#2563eb'],['atari','当たり','inp-g','#16a34a'],['yame','やめ','inp-r','#dc2626']].map(([f,l,cls,c])=>`
+          <div class="sess-f">
+            <div class="sess-fl" style="color:${c}">${l}</div>
+            <input class="inp ${cls}" type="number" value="${s[f]||''}" oninput="onSess(${i},'${f}',this.value)">
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showReset(){document.getElementById('reset-confirm').hidden=false;}
+function hideReset(){document.getElementById('reset-confirm').hidden=true;}
+function doReset(){S.form.sessions=Array(30).fill(null).map(eS);renderSess();renderOut();svF();hideReset();}
+
+function saveRec(){
+  const rec={id:Date.now().toString(),date:S.form.date,time:nowTime(),storeName:S.form.storeName,modelName:S.form.modelName,profit:calcP(S.form),form:JSON.parse(JSON.stringify(S.form)),cnt:S.cnt};
+  S.hist.unshift(rec);svH();renderHist();
+  const b=document.getElementById('save-btn');b.textContent='✓ 保存しました！';b.style.cssText='flex:1;padding:11px;font-size:14px;font-weight:700;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;background:#dcfce7;color:#16a34a;border:1.5px solid #16a34a';
+  setTimeout(()=>{b.textContent='💾 履歴に保存';b.style.cssText='flex:1;padding:11px;font-size:14px;font-weight:700;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;background:#dbeafe;color:#2563eb;border:1.5px solid #2563eb';},2000);
+}
+async function copyTxt(){
+  const txt=genTxt(S.form,S.cnt);
+  try{await navigator.clipboard.writeText(txt);}catch{const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,99999);document.execCommand('copy');document.body.removeChild(t);}
+  const b=document.getElementById('copy-btn');b.textContent='✓ コピー完了！';b.style.cssText='flex:1;padding:11px;font-size:14px;font-weight:700;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;background:#dcfce7;color:#16a34a;border:1.5px solid #16a34a';
+  setTimeout(()=>{b.textContent='📋 コピー';b.style.cssText='flex:1;padding:11px;font-size:14px;font-weight:700;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;background:#f1f5f9;color:#0f172a;border:1.5px solid #e2e8f0';},2000);
+}
+
+function switchTab(t){
+  document.getElementById('panel-input').hidden=t!=='input';
+  document.getElementById('panel-history').hidden=t!=='history';
+  document.getElementById('tab-in').className='tab'+(t==='input'?' active':'');
+  document.getElementById('tab-hi').className='tab'+(t==='history'?' active':'');
+}
+function loadRec(id){
+  const r=S.hist.find(x=>x.id===id);if(!r)return;
+  const f=JSON.parse(JSON.stringify(r.form));while(f.sessions.length<30)f.sessions.push(eS());f.sessions=f.sessions.map(s=>({...eS(),...s}));
+  S.form=f;S.cnt=r.cnt||3;
+  ['date','storeName','name','modelName','prevDay','ownBalls','usedBalls','heldBalls','cashGames','cashYen','recovery','totalBalls','expectedValue','rate'].forEach(k=>{const el=document.getElementById(k);if(el)el.value=S.form[k]||'';});
+  document.getElementById('cnt-sel').value=S.cnt;
+  renderSess();calc();renderOut();switchTab('input');
+}
+function askDel(id){delId=id;renderHist();}
+function cancelDel(){delId=null;renderHist();}
+function confirmDel(){if(!delId)return;S.hist=S.hist.filter(r=>r.id!==delId);svH();delId=null;renderHist();}
+function delAll(){S.hist=[];svH();renderHist();}
+
+function renderHist(){
+  document.getElementById('h-count').textContent=S.hist.length;
+  const vh=S.hist.filter(r=>r.profit!=null);
+  const tP=vh.reduce((a,r)=>a+r.profit,0),aP=vh.length?Math.round(tP/vh.length):0,wR=vh.length?Math.round(vh.filter(r=>r.profit>=0).length/vh.length*100):0;
+  const tEV=S.hist.reduce((a,r)=>a+(parseFloat(r.form?.expectedValue)||0),0);
+  const stats=document.getElementById('h-stats');
+  if(vh.length){
+    const st=(l,v,ok)=>`<div class="stat" style="background:${ok?'#dcfce7':'#fee2e2'};border-color:${ok?'#16a34a':'#dc2626'}40"><div class="stat-l" style="color:${ok?'#16a34a':'#dc2626'}">${l}</div><div class="stat-v" style="color:${ok?'#16a34a':'#dc2626'}">${v}</div></div>`;
+    stats.innerHTML=`<div class="stats-row">${st('合計収支',fmtP(tP),tP>=0)}${st('平均収支',fmtP(aP),aP>=0)}${st('勝率',wR+'%',wR>=50)}</div><div class="stats-row">${st('期待値累計',tEV===0?'---':fmtP(tEV),tEV>=0)}${st('実収支−期待値',tEV===0?'---':fmtP(tP-tEV),(tP-tEV)>=0)}</div>`;
+  }else{stats.innerHTML='';}
+  document.getElementById('h-topbar').innerHTML=S.hist.length?`<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="sm-btn" style="color:#dc2626;background:#fee2e2;border-color:#dc262640" onclick="delAll()">🗑 全件削除</button></div>`:'';
+  document.getElementById('h-list').innerHTML=S.hist.length===0
+    ?`<div class="empty"><div style="font-size:40px;opacity:.3;margin-bottom:12px">📋</div>まだ記録がありません。</div>`
+    :S.hist.map(r=>{
+      const p=r.profit,c=p===null?'#64748b':p>=0?'#16a34a':'#dc2626',bg=p===null?'#f1f5f9':p>=0?'#dcfce7':'#fee2e2';
+      const isDel=delId===r.id;
+      return`<div class="h-card" style="border-left-color:${c}">
+        <div class="h-top">
+          <div style="flex:1;min-width:0">
+            <div class="h-meta">${r.date}${r.time?`<span class="h-time">🕐 ${r.time}</span>`:''}</div>
+            <div class="h-store">${r.storeName||'（店名なし）'}</div>
+            <div class="h-model">${r.modelName||''}</div>
+          </div>
+          <div class="h-profit" style="color:${c};background:${bg}">${fmtP(p)}</div>
+        </div>
+        ${isDel
+          ?`<div style="margin-top:10px;padding:12px;background:#fee2e2;border:1.5px solid #dc2626;border-radius:10px;text-align:center">
+              <div style="font-size:13px;font-weight:700;color:#dc2626;margin-bottom:10px">この記録を削除しますか？</div>
+              <div style="display:flex;gap:8px;justify-content:center">
+                <button class="btn-yes" onclick="confirmDel()">削除する</button>
+                <button class="btn-no" onclick="cancelDel()">キャンセル</button>
+              </div></div>`
+          :`<div class="h-btns">
+              <button class="h-load" style="background:#dbeafe;color:#2563eb;border-color:#2563eb40" onclick="loadRec('${r.id}')">✏️ 読み込む</button>
+              <button class="h-del" style="background:#fee2e2;color:#dc2626;border-color:#dc262640" onclick="askDel('${r.id}')">🗑 削除</button>
+            </div>`}
+      </div>`;
+    }).join('');
+}
+</script>
+</body>
+</html>
